@@ -151,9 +151,16 @@ def main():
         out = f"[v{i}]"
         filt.append(f"{prev}[{i}:v]xfade=transition=fade:duration={FADE}:offset={offset:.2f}{out}")
         prev = out
-    filt.append(f"{prev}fade=t=in:st=0:d=1,fade=t=out:st={offset + clips[-1][1] - 0.2:.2f}:d=1,format=yuv420p[out]")
+    total = offset + clips[-1][1] + FADE
+    filt.append(f"{prev}fade=t=in:st=0:d=1,fade=t=out:st={total - 1:.2f}:d=1,format=yuv420p[out]")
+    mapas = ["-map", "[out]"]
+    if cfg.get("musica"):
+        args += ["-i", os.path.join(FOTOS, cfg["musica"])]
+        filt.append(f"[{len(clips)}:a]atrim=0:{total:.2f},afade=t=in:st=0:d=1,"
+                    f"afade=t=out:st={total - 4:.2f}:d=4[aout]")
+        mapas += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
     salida = os.path.join(BASE, "antes_y_ahora.mp4")
-    args += ["-filter_complex", ";".join(filt), "-map", "[out]", "-c:v", "libx264", "-crf", "20",
+    args += ["-filter_complex", ";".join(filt), *mapas, "-c:v", "libx264", "-crf", "20",
              "-preset", "medium", "-movflags", "+faststart", salida]
     subprocess.run(args, check=True)
     print("Listo:", salida)
