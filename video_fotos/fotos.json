@@ -1,7 +1,4 @@
 {
-  "titulo": "Antes y Ahora",
-  "subtitulo": "Escuela Gral. Antonio González Balcarce",
-  "cierre": "¡Gracias por crecer con nosotros!",
   "segundos_por_par": 7,
   "pares": [
     {
@@ -179,7 +176,186 @@
     {
       "antes": "34.jpg",
       "ahora": "45.jpg"
+    },
+    {
+      "antes": "51.jpg",
+      "ahora": "50.jpg"
+    },
+    {
+      "antes": "53.jpg",
+      "ahora": "52.jpg"
     }
   ],
-  "musica": "musica.mov"
+  "musica": "musica.mov",
+  "ajustar_a_musica": true,
+  "textos": {
+    "inicio": [
+      {
+        "bloques": [
+          [
+            "DE AQUELLOS PEQUEÑOS SUEÑOS A GRANDES CAMINOS",
+            84,
+            "titulo"
+          ],
+          [
+            "Egresados – Generación 2026",
+            54,
+            "cursiva"
+          ]
+        ],
+        "logo_grande": true
+      },
+      {
+        "bloques": [
+          [
+            "Parece que fue ayer cuando llegaron a la escuela con sus pequeñas mochilas, sus miradas llenas de curiosidad, sus sonrisas tímidas y un mundo entero por descubrir…",
+            64,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Eran apenas unos niños que comenzaban a dar sus primeros pasos en esta etapa de sus vidas.",
+            64,
+            "normal"
+          ],
+          [
+            "Traían sueños, ilusiones, preguntas y muchas ganas de crecer.",
+            64,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Y el tiempo pasó…",
+            110,
+            "cursiva"
+          ]
+        ]
+      }
+    ],
+    "intermedios": [
+      {
+        "bloques": [
+          [
+            "Aquellos pequeños fueron creciendo. Sus voces cambiaron, sus miradas se llenaron de nuevos sueños y, casi sin darnos cuenta, llegaron a convertirse en los jóvenes que hoy vemos.",
+            62,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Entre aulas, recreos, aprendizajes, amistades, risas, desafíos y experiencias compartidas, fueron construyendo una historia que quedará para siempre en la memoria de nuestra escuela.",
+            62,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Hoy, al mirar estas imágenes, descubrimos cuánto han cambiado… pero también reconocemos en cada uno de ustedes aquella esencia que los acompañó desde el primer día.",
+            62,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Queridos egresados: quizás no recuerden cada clase, cada consejo o cada palabra que recibieron, pero esperamos que siempre lleven consigo los valores, las enseñanzas y las experiencias que compartimos.",
+            60,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Hoy cierran una etapa, pero comienzan a escribir nuevas páginas de sus vidas. Atrévanse a soñar, a elegir sus propios caminos, a superar los obstáculos y a luchar por aquello que los haga felices.",
+            60,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Nunca olviden de dónde vienen, las personas que caminaron a su lado ni la escuela que fue parte de su crecimiento.",
+            64,
+            "normal"
+          ]
+        ]
+      }
+    ],
+    "final": [
+      {
+        "bloques": [
+          [
+            "Porque para nosotros siempre serán aquellos pequeños que un día llegaron de la mano de sus sueños y que hoy se marchan con un futuro entero por conquistar.",
+            64,
+            "negrita"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "Gracias por permitirnos ser parte de sus historias.",
+            70,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "¡Felicitaciones, queridos egresados!",
+            86,
+            "titulo"
+          ],
+          [
+            "La Escuela Balcarce siempre será parte de ustedes, y ustedes siempre serán parte de nuestra historia.",
+            58,
+            "negrita"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "NO ES UN ADIÓS…",
+            120,
+            "titulo"
+          ],
+          [
+            "Es el comienzo de nuevos sueños, nuevos caminos y nuevas historias.",
+            60,
+            "normal"
+          ]
+        ]
+      },
+      {
+        "bloques": [
+          [
+            "¡GENERACIÓN 2026!",
+            120,
+            "titulo"
+          ],
+          [
+            "Escuela Balcarce",
+            64,
+            "negrita"
+          ]
+        ],
+        "logo_grande": true
+      }
+    ]
+  }
 }

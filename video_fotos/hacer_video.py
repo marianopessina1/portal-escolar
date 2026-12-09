@@ -125,6 +125,58 @@ def slide_titulo(lineas):
     return img.convert("RGB")
 
 
+LIB = "/usr/share/fonts/truetype/liberation/LiberationSerif-"
+ESTILOS = {"normal": LIB + "Regular.ttf", "negrita": LIB + "Bold.ttf",
+           "cursiva": LIB + "BoldItalic.ttf", "titulo": LIB + "Bold.ttf"}
+
+
+def partir(d, txt, f, ancho):
+    lineas, actual = [], ""
+    for palabra in txt.split():
+        prueba = (actual + " " + palabra).strip()
+        if d.textlength(prueba, font=f) <= ancho or not actual:
+            actual = prueba
+        else:
+            lineas.append(actual)
+            actual = palabra
+    return lineas + ([actual] if actual else [])
+
+
+def slide_texto(bloques, logo_grande=False):
+    """bloques: lista de [texto, tamaño, estilo]. Texto centrado sobre el fondo."""
+    img = fondo().convert("RGBA")
+    d = ImageDraw.Draw(img)
+    renglones = []  # (texto, fuente, color, alto)
+    for i, (txt, size, estilo) in enumerate(bloques):
+        f = font(ESTILOS[estilo], size)
+        color = CELESTE_OSC if estilo in ("titulo", "cursiva") else (25, 35, 45)
+        for r in partir(d, txt, f, 1500):
+            renglones.append((r, f, color, int(size * 1.3)))
+        if i < len(bloques) - 1:
+            renglones.append(("", None, None, int(size * 0.6)))
+    alto_texto = sum(r[3] for r in renglones)
+    if logo_grande:
+        l = logo(360)
+        top = (H - 140 - l.height - 50 - alto_texto) // 2
+        img.paste(l, ((W - l.width) // 2, top), l)
+        y = top + l.height + 50
+    else:
+        l = logo(110)
+        img.paste(l, (40, 30), l)
+        y = (H - 60 - alto_texto) // 2
+    for txt, f, color, alto in renglones:
+        if f:
+            tw = d.textlength(txt, font=f)
+            d.text(((W - tw) / 2, y), txt, font=f, fill=color)
+        y += alto
+    return img.convert("RGB")
+
+
+def dur_texto(bloques):
+    letras = sum(len(b[0]) for b in bloques)
+    return max(3.5, min(10.0, 1.5 + letras / 20))
+
+
 def main():
     cfg = json.load(open(os.path.join(BASE, "fotos.json"), encoding="utf-8"))
     seg = cfg.get("segundos_por_par", 6)
@@ -136,13 +188,33 @@ def main():
         im.save(p)
         clips.append((p, dur))
 
-    add(slide_titulo([(cfg["titulo"], 110, CELESTE_OSC), (cfg["subtitulo"], 52, (30, 30, 30))]), 5)
-    for n, par in enumerate(cfg["pares"], 1):
+    tx = cfg.get("textos", {})
+    pares = cfg["pares"]
+    inter = tx.get("intermedios", [])
+    textos = tx.get("inicio", []) + inter + tx.get("final", [])
+    t_textos = sum(dur_texto(b["bloques"]) for b in textos)
+    if cfg.get("ajustar_a_musica") and cfg.get("musica"):
+        dur_m = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                      "-of", "csv=p=0", os.path.join(FOTOS, cfg["musica"])],
+                                     capture_output=True, text=True).stdout)
+        seg = max(4.0, (dur_m - 1.5 - t_textos) / len(pares))
+        print(f"Música {dur_m:.0f}s -> {seg:.2f}s por alumno")
+
+    def add_texto(b):
+        add(slide_texto(b["bloques"], b.get("logo_grande", False)), dur_texto(b["bloques"]))
+
+    for b in tx.get("inicio", []):
+        add_texto(b)
+    # textos intermedios repartidos entre los alumnos
+    cortes = {round(len(pares) * (k + 1) / (len(inter) + 1)): b for k, b in enumerate(inter)}
+    for n, par in enumerate(pares, 1):
         a, b = cargar(par.get("antes")), cargar(par.get("ahora"))
         add(slide_par(a, b, False, n), seg * 0.4)
         add(slide_par(a, b, True, n), seg * 0.6)
         if os.environ.get("NUMEROS"):
             slide_par(a, b, True, n).resize((640, 360)).save(os.path.join(tmp, f"hoja_{n:02d}.jpg"))
+        if n in cortes:
+            add_texto(cortes[n])
     if os.environ.get("NUMEROS"):
         hojas = sorted(f for f in os.listdir(tmp) if f.startswith("hoja_"))
         filas = (len(hojas) + 2) // 3
@@ -150,7 +222,8 @@ def main():
         for i, f in enumerate(hojas):
             hoja.paste(Image.open(os.path.join(tmp, f)), ((i % 3) * 640, (i // 3) * 360))
         hoja.save(os.path.join(BASE, "revisar_pares.jpg"), quality=85)
-    add(slide_titulo([(cfg["cierre"], 80, CELESTE_OSC), (cfg["subtitulo"], 52, (30, 30, 30))]), 6)
+    for b in tx.get("final", []):
+        add_texto(b)
 
     # Cuadros generados acá (fundidos incluidos) y enviados a ffmpeg por tubería
     FPS = 30
@@ -160,7 +233,7 @@ def main():
     filt = [f"[0:v]fade=t=in:st=0:d=1,fade=t=out:st={total - 1:.2f}:d=1,format=yuv420p[out]"]
     mapas = ["-map", "[out]"]
     if cfg.get("musica"):
-        args += ["-i", os.path.join(FOTOS, cfg["musica"])]
+        args += ["-stream_loop", "-1", "-i", os.path.join(FOTOS, cfg["musica"])]
         filt.append(f"[1:a]atrim=0:{total:.2f},afade=t=in:st=0:d=1,"
                     f"afade=t=out:st={total - 4:.2f}:d=4[aout]")
         mapas += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
