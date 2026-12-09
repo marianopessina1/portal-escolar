@@ -1,0 +1,17 @@
+{
+  "titulo": "Antes y Ahora",
+  "subtitulo": "Escuela Gral. Antonio González Balcarce",
+  "cierre": "¡Gracias por crecer con nosotros!",
+  "segundos_por_par": 6,
+  "pares": [
+    {"antes": "01.jpg", "ahora": "02.jpg"},
+    {"antes": "03.jpg", "ahora": "04.jpg"},
+    {"antes": "05.jpg", "ahora": null},
+    {"antes": {"archivo": "06.jpg", "recorte": [0, 470, 845, 1200]}, "ahora": "07.jpg"},
+    {"antes": "08.jpg", "ahora": "09.jpg"},
+    {"antes": "10.jpg", "ahora": "11.jpg"},
+    {"antes": {"archivo": "12.jpg", "recorte": [0, 80, 714, 1500]},
+     "ahora": {"archivo": "13.jpg", "recorte": [0, 460, 714, 1178]}},
+    {"antes": {"archivo": "14.jpg", "recorte": [0, 0, 900, 1500]}, "ahora": null}
+  ]
+}
