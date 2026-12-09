@@ -71,6 +71,114 @@
         ]
       },
       "ahora": "15.jpg"
+    },
+    {
+      "antes": "19.jpg",
+      "ahora": "18.jpg"
+    },
+    {
+      "antes": "21.jpg",
+      "ahora": "20.jpg"
+    },
+    {
+      "antes": "23.jpg",
+      "ahora": "22.jpg"
+    },
+    {
+      "antes": "25.jpg",
+      "ahora": "24.jpg"
+    },
+    {
+      "antes": "27.jpg",
+      "ahora": "26.jpg"
+    },
+    {
+      "antes": null,
+      "ahora": {
+        "archivo": "28.jpg",
+        "recorte": [
+          0,
+          415,
+          720,
+          1185
+        ]
+      }
+    },
+    {
+      "antes": "30.jpg",
+      "ahora": "29.jpg"
+    },
+    {
+      "antes": {
+        "archivo": "31.jpg",
+        "recorte": [
+          805,
+          0,
+          1599,
+          1200
+        ]
+      },
+      "ahora": {
+        "archivo": "31.jpg",
+        "recorte": [
+          0,
+          0,
+          800,
+          1200
+        ]
+      }
+    },
+    {
+      "antes": "32.jpg",
+      "ahora": "33.jpg"
+    },
+    {
+      "antes": "36.jpg",
+      "ahora": "35.jpg"
+    },
+    {
+      "antes": "37.jpg",
+      "ahora": "38.jpg"
+    },
+    {
+      "antes": {
+        "archivo": "39.jpg",
+        "recorte": [
+          0,
+          320,
+          720,
+          1280
+        ]
+      },
+      "ahora": {
+        "archivo": "40.jpg",
+        "recorte": [
+          0,
+          148,
+          720,
+          1490
+        ]
+      }
+    },
+    {
+      "antes": "42.jpg",
+      "ahora": "41.jpg"
+    },
+    {
+      "antes": "43.jpg",
+      "ahora": "44.jpg"
+    },
+    {
+      "antes": "47.jpg",
+      "ahora": "46.jpg"
+    },
+    {
+      "antes": "48.jpg",
+      "ahora": "49.jpg"
+    },
+    {
+      "antes": "34.jpg",
+      "ahora": "45.jpg"
     }
   ],
   "musica": "musica.mov"

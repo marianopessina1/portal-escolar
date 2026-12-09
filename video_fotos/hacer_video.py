@@ -95,7 +95,7 @@ def etiqueta(img, cx, y, txt):
     d.text((cx - tw / 2, y + 9), txt, font=f, fill="white")
 
 
-def slide_par(antes, ahora, mostrar_ahora):
+def slide_par(antes, ahora, mostrar_ahora, num=None):
     img = fondo().convert("RGBA")
     img.paste(l := logo(110), (40, 30), l)
     caja_w, caja_h = 820, 820
@@ -106,6 +106,8 @@ def slide_par(antes, ahora, mostrar_ahora):
         x, y = cx - c.width // 2, 140 + (caja_h + 60 - c.height) // 2
         img.paste(c, (x, y), c)
         etiqueta(img, cx, 120, txt)
+    if num and os.environ.get("NUMEROS"):
+        ImageDraw.Draw(img).text((W - 140, 30), f"#{num}", font=font(FONT_S, 48), fill=CELESTE_OSC)
     return img.convert("RGB")
 
 
@@ -135,34 +137,52 @@ def main():
         clips.append((p, dur))
 
     add(slide_titulo([(cfg["titulo"], 110, CELESTE_OSC), (cfg["subtitulo"], 52, (30, 30, 30))]), 5)
-    for par in cfg["pares"]:
-        a, b = cargar(par["antes"]), cargar(par.get("ahora"))
-        add(slide_par(a, b, False), seg * 0.4)
-        add(slide_par(a, b, True), seg * 0.6)
+    for n, par in enumerate(cfg["pares"], 1):
+        a, b = cargar(par.get("antes")), cargar(par.get("ahora"))
+        add(slide_par(a, b, False, n), seg * 0.4)
+        add(slide_par(a, b, True, n), seg * 0.6)
+        if os.environ.get("NUMEROS"):
+            slide_par(a, b, True, n).resize((640, 360)).save(os.path.join(tmp, f"hoja_{n:02d}.jpg"))
+    if os.environ.get("NUMEROS"):
+        hojas = sorted(f for f in os.listdir(tmp) if f.startswith("hoja_"))
+        filas = (len(hojas) + 2) // 3
+        hoja = Image.new("RGB", (1920, 360 * filas), "white")
+        for i, f in enumerate(hojas):
+            hoja.paste(Image.open(os.path.join(tmp, f)), ((i % 3) * 640, (i // 3) * 360))
+        hoja.save(os.path.join(BASE, "revisar_pares.jpg"), quality=85)
     add(slide_titulo([(cfg["cierre"], 80, CELESTE_OSC), (cfg["subtitulo"], 52, (30, 30, 30))]), 6)
 
-    # ffmpeg: imágenes fijas con fundidos encadenados
-    args = ["ffmpeg", "-y", "-loglevel", "error"]
-    for p, d in clips:
-        args += ["-loop", "1", "-t", f"{d + FADE:.2f}", "-framerate", "30", "-i", p]
-    filt, prev, offset = [], "[0:v]", 0.0
-    for i in range(1, len(clips)):
-        offset += clips[i - 1][1]
-        out = f"[v{i}]"
-        filt.append(f"{prev}[{i}:v]xfade=transition=fade:duration={FADE}:offset={offset:.2f}{out}")
-        prev = out
-    total = offset + clips[-1][1] + FADE
-    filt.append(f"{prev}fade=t=in:st=0:d=1,fade=t=out:st={total - 1:.2f}:d=1,format=yuv420p[out]")
+    # Cuadros generados acá (fundidos incluidos) y enviados a ffmpeg por tubería
+    FPS = 30
+    total = sum(d for _, d in clips) + FADE
+    args = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
+    filt = [f"[0:v]fade=t=in:st=0:d=1,fade=t=out:st={total - 1:.2f}:d=1,format=yuv420p[out]"]
     mapas = ["-map", "[out]"]
     if cfg.get("musica"):
         args += ["-i", os.path.join(FOTOS, cfg["musica"])]
-        filt.append(f"[{len(clips)}:a]atrim=0:{total:.2f},afade=t=in:st=0:d=1,"
+        filt.append(f"[1:a]atrim=0:{total:.2f},afade=t=in:st=0:d=1,"
                     f"afade=t=out:st={total - 4:.2f}:d=4[aout]")
         mapas += ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"]
     salida = os.path.join(BASE, "antes_y_ahora.mp4")
     args += ["-filter_complex", ";".join(filt), *mapas, "-c:v", "libx264", "-crf", "20",
-             "-preset", "medium", "-movflags", "+faststart", salida]
-    subprocess.run(args, check=True)
+             "-preset", "fast", "-tune", "stillimage", "-movflags", "+faststart", salida]
+    proc = subprocess.Popen(args, stdin=subprocess.PIPE)
+    nf = int(FADE * FPS)
+    previa = None
+    for k, (p, d) in enumerate(clips):
+        img = Image.open(p).convert("RGB")
+        if previa is not None:
+            for f in range(1, nf + 1):
+                proc.stdin.write(Image.blend(previa, img, f / (nf + 1)).tobytes())
+        quieto = int(round((d - (FADE if k else 0)) * FPS)) + (nf if k == len(clips) - 1 else 0)
+        datos = img.tobytes()
+        for _ in range(max(quieto, 1)):
+            proc.stdin.write(datos)
+        previa = img
+    proc.stdin.close()
+    if proc.wait():
+        raise SystemExit("ffmpeg falló")
     print("Listo:", salida)
 
 
