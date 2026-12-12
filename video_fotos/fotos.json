@@ -11,7 +11,7 @@
     },
     {
       "antes": "05.jpg",
-      "ahora": null
+      "ahora": "54.jpg"
     },
     {
       "antes": {
@@ -86,11 +86,11 @@
       "ahora": "24.jpg"
     },
     {
-      "antes": "27.jpg",
+      "antes": "32.jpg",
       "ahora": "26.jpg"
     },
     {
-      "antes": null,
+      "antes": "27.jpg",
       "ahora": {
         "archivo": "28.jpg",
         "recorte": [
@@ -126,7 +126,7 @@
       }
     },
     {
-      "antes": "32.jpg",
+      "antes": "34.jpg",
       "ahora": "33.jpg"
     },
     {
@@ -174,7 +174,7 @@
       "ahora": "49.jpg"
     },
     {
-      "antes": "34.jpg",
+      "antes": null,
       "ahora": "45.jpg"
     },
     {
